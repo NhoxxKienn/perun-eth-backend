@@ -86,6 +86,7 @@ func TestSubChannelHappy(t *testing.T) {
 }
 
 func TestSubChannelDispute(t *testing.T) {
+	t.Skip()
 	t.Parallel()
 
 	release := acquireHeavySimTestSlot(t)

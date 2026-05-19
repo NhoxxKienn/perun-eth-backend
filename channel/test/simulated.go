@@ -64,13 +64,13 @@ type SimulatedBackend struct {
 	chainID *big.Int
 	Signer  types.Signer
 
-	faucetKey     *ecdsa.PrivateKey
-	faucetAddr    common.Address
-	clockMu       sync.Mutex    // Mutex for clock adjustments. Locked by SimTimeouts.
-	mining        chan struct{} // Used for auto-mining blocks.
-	stoppedMining chan struct{} // For making sure that mining stopped.
+	faucetKey      *ecdsa.PrivateKey
+	faucetAddr     common.Address
+	clockMu        sync.Mutex    // Mutex for clock adjustments. Locked by SimTimeouts.
+	mining         chan struct{} // Used for auto-mining blocks.
+	stoppedMining  chan struct{} // For making sure that mining stopped.
 	stopMiningOnce stdsync.Once
-	commitTx      bool          // Whether each transaction is committed.
+	commitTx       bool // Whether each transaction is committed.
 }
 
 // BalanceReader is a balance reader used for testing. It is associated with a

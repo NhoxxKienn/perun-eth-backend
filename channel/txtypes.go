@@ -32,8 +32,8 @@ type (
 const (
 	Fund OnChainTxType = iota
 	Register
-	Progress
 	Coordinate
+	Progress
 	Conclude
 	ConcludeFinal
 	Withdraw
@@ -42,8 +42,8 @@ const (
 var onChainTxTypeNames = [...]string{
 	"fund",
 	"register",
-	"progress",
 	"coordinate",
+	"progress",
 	"conclude",
 	"concludeFinal",
 	"withdraw",

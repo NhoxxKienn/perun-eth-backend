@@ -65,18 +65,26 @@ func SetupMultiLedgerTest(t *testing.T, testDuration time.Duration) ctest.MultiL
 	c1 := setupClient(t, rng, l1, l2, bus)
 	c2 := setupClient(t, rng, l1, l2, bus)
 
+	// Setup coordinator.
+	coordinator := setupCoordinator(t, rng, l1, l2, bus)
+
 	// Fund accounts.
 	l1.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(c1.WalletAddress[ethwallet.BackendID]))
 	l1.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(c2.WalletAddress[ethwallet.BackendID]))
 	l2.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(c1.WalletAddress[ethwallet.BackendID]))
 	l2.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(c2.WalletAddress[ethwallet.BackendID]))
 
+	// Fund coordinator.
+	l1.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(coordinator.WalletAddress[ethwallet.BackendID]))
+	l2.simSetup.SimBackend.FundAddress(ctx, ethwallet.AsEthAddr(coordinator.WalletAddress[ethwallet.BackendID]))
+
 	//nolint:mnd
 	return ctest.MultiLedgerSetup{
-		Client1: c1,
-		Client2: c2,
-		Asset1:  l1.asset,
-		Asset2:  l2.asset,
+		Client1:     c1,
+		Client2:     c2,
+		Coordinator: coordinator,
+		Asset1:      l1.asset,
+		Asset2:      l2.asset,
 		InitBalances: channel.Balances{
 			{EtherToWei(8), EtherToWei(2)}, // Asset 1.
 			{EtherToWei(2), EtherToWei(8)}, // Asset 2.
@@ -198,6 +206,51 @@ func setupClient(t *testing.T, rng *rand.Rand, l1, l2 testLedger, bus wire.Bus) 
 		Events:         make(chan channel.AdjudicatorEvent),
 		BalanceReader1: l1.simSetup.SimBackend.NewBalanceReader(acc.Address()),
 		BalanceReader2: l2.simSetup.SimBackend.NewBalanceReader(acc.Address()),
+	}
+}
+
+func setupCoordinator(t *testing.T, rng *rand.Rand, l1, l2 testLedger, bus wire.Bus) ctest.MultiLedgerCoordinator {
+	t.Helper()
+	// require := require.New(t)
+
+	// Setup wallet and account.
+	w := map[wallet.BackendID]wtest.Wallet{ethwallet.BackendID: wtest.RandomWallet(ethwallet.BackendID).(*keystore.Wallet)}
+	acc := w[1].NewRandomAccount(rng).(*keystore.Account)
+
+	walletAddr := acc.Address().(*ethwallet.Address)
+	wireAddr := &ethwire.Address{Address: walletAddr}
+
+	// Setup contract backends.
+	signer1 := l1.simSetup.SimBackend.Signer
+	cb1 := ethchannel.NewContractBackend(
+		l1.simSetup.CB,
+		ethchannel.MakeChainID(l1.chainID),
+		keystore.NewTransactor(*w[1].(*keystore.Wallet), signer1),
+		l1.simSetup.CB.TxFinalityDepth(),
+	)
+	signer2 := l2.simSetup.SimBackend.Signer
+	cb2 := ethchannel.NewContractBackend(
+		l2.simSetup.CB,
+		ethchannel.MakeChainID(l2.chainID),
+		keystore.NewTransactor(*w[1].(*keystore.Wallet), signer2),
+		l2.simSetup.CB.TxFinalityDepth(),
+	)
+
+	// Setup coordinator.
+	coord := multi.NewCoordinator()
+	coordL1 := chtest.NewSimCoordinator(cb1, l1.adjudicator, acc.Account.Address, acc.Account)
+	coordL2 := chtest.NewSimCoordinator(cb2, l2.adjudicator, acc.Account.Address, acc.Account)
+
+	coord.RegisterCoordinator(l1.AssetID(), coordL1)
+	coord.RegisterCoordinator(l2.AssetID(), coordL2)
+
+	return ctest.MultiLedgerCoordinator{
+		WireAddress:      map[wallet.BackendID]wire.Address{ethwallet.BackendID: wireAddr},
+		WalletAddress:    map[wallet.BackendID]wallet.Address{ethwallet.BackendID: walletAddr},
+		WalletAccount:    map[wallet.BackendID]wallet.Account{ethwallet.BackendID: acc},
+		Multicoordinator: coord,
+		Coordinator1:     coordL1,
+		Coordinator2:     coordL2,
 	}
 }
 

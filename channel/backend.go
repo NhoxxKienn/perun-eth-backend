@@ -172,6 +172,13 @@ func ToEthParams(p *channel.Params) adjudicator.ChannelParams {
 		app = ethAddress
 	}
 
+	var coordinatorAddr common.Address
+	if p.Coordinator != nil {
+		if addr, ok := p.Coordinator[ethwallet.BackendID]; ok {
+			coordinatorAddr = ethwallet.AsEthAddr(addr)
+		}
+	}
+
 	return adjudicator.ChannelParams{
 		ChallengeDuration: new(big.Int).SetUint64(p.ChallengeDuration),
 		Nonce:             p.Nonce,
@@ -179,6 +186,7 @@ func ToEthParams(p *channel.Params) adjudicator.ChannelParams {
 		Participants:      pwToCommonAddresses(p.Parts),
 		LedgerChannel:     p.LedgerChannel,
 		VirtualChannel:    p.VirtualChannel,
+		Coordinator:       coordinatorAddr,
 	}
 }
 

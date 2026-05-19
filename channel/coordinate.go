@@ -28,8 +28,19 @@ func (c *Coordinator) ensureCoordinated(ctx context.Context, req channel.Adjudic
 		return nil
 	}
 
+	// If there is no on-chain dispute, there is nothing to coordinate on this
+	// chain. The Coordinator may only call coordinate, not register, so we
+	// treat an unregistered channel as a no-op (mirrors mock backend behaviour).
+	dispute, err := c.dispute(ctx, req.Tx.ID)
+	if err != nil {
+		return errors.WithMessage(err, "querying dispute")
+	}
+	if !hasRecordedDispute(dispute) {
+		return nil
+	}
+
 	// Wait until we can conclude.
-	err := c.waitCoordinable(ctx, req)
+	err = c.waitCoordinable(ctx, req)
 	if err != nil {
 		return fmt.Errorf("waiting for concludability: %w", err)
 	}

@@ -54,3 +54,16 @@ func TestMultiLedgerDispute(t *testing.T) {
 	mlt := test.SetupMultiLedgerTest(t, testDuration)
 	ctest.TestMultiLedgerDispute(ctx, t, mlt, challengeDuration)
 }
+
+func TestMultiLedgerCoordinated(t *testing.T) {
+	t.Parallel()
+
+	release := acquireHeavySimTestSlot(t)
+	defer release()
+
+	ctx, cancel := context.WithTimeout(context.Background(), testDuration)
+	defer cancel()
+
+	mlt := test.SetupMultiLedgerTest(t, testDuration)
+	ctest.TestMultiLedgerCoordinate(ctx, t, mlt, challengeDuration)
+}

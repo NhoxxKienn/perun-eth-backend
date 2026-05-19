@@ -108,4 +108,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace perun.network/go-perun => github.com/NhoxxKienn/go-perun v0.0.0-20260516133729-75caf8d33058
+replace perun.network/go-perun => github.com/NhoxxKienn/go-perun v0.0.0-20260519094711-428dc39e6aa2

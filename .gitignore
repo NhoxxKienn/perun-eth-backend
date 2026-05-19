@@ -4,3 +4,5 @@
 
 .github/prompts/*
 .github/docs/*
+.claude/*
+CLAUDE.md

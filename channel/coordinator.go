@@ -2,6 +2,7 @@ package channel
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/ethereum/go-ethereum/accounts"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
@@ -76,11 +77,10 @@ func (c *Coordinator) Coordinate(
 	return nil
 }
 
-func needCoordinate(ctx context.Context, req channel.AdjudicatorReq) bool {
-	if !channel.IsNoApp(req.Params.App) && false /* !channel.HasCoordinator(req.Params)*/ {
-		return true
-	}
-	return false
+func needCoordinate(_ context.Context, req channel.AdjudicatorReq) bool {
+	ethParams := ToEthParams(req.Params)
+	fmt.Println("Coordinator: ", ethParams.Coordinator.Hex())
+	return ToEthParams(req.Params).Coordinator != (common.Address{})
 }
 
 // call calls the given contract function `fn` with the data from `req`.
