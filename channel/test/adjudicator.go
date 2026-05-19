@@ -156,9 +156,7 @@ func (t *SimTimeout) IsElapsed(ctx context.Context) bool {
 func (t *SimTimeout) Wait(ctx context.Context) error {
 	const maxAdjustTimeAttempts = 10
 
-	log.Printf("[SimTimeout.Wait] ENTER time=%d", t.Time)
 	if !t.sb.clockMu.TryLockCtx(ctx) {
-		log.Printf("[SimTimeout.Wait] BLOCKED: clockMu lock failed")
 		return errors.New("clock mutex could not be locked")
 	}
 	defer t.sb.clockMu.Unlock()
@@ -167,7 +165,6 @@ func (t *SimTimeout) Wait(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	log.Printf("[SimTimeout.Wait] time=%d timeLeft=%d", t.Time, d)
 	if d > 0 {
 		for attempt := 1; attempt <= maxAdjustTimeAttempts; attempt++ {
 			if err := t.sb.AdjustTime(time.Duration(d) * time.Second); err != nil {
@@ -183,13 +180,10 @@ func (t *SimTimeout) Wait(ctx context.Context) error {
 				}
 				return errors.Wrap(err, "adjusting time")
 			}
-			log.Printf("[SimTimeout.Wait] AdjustTime OK, committing block")
 			t.sb.Commit() // mine a block so BlockTimeout.Wait sees the advanced timestamp
-			log.Printf("[SimTimeout.Wait] done time=%d", t.Time)
 			return nil
 		}
 	}
-	log.Printf("[SimTimeout.Wait] timeLeft<=0, no adjust needed")
 	return nil
 }
 

@@ -43,15 +43,20 @@ func (a *Adjudicator) Subscribe(ctx context.Context, chID channel.ID) (channel.A
 			Filter: [][]interface{}{{chID}},
 		}
 	}
-	// Always replay the last startBlockOffset blocks so that a registration event
-	// committed between watcher setup and subscription activation is not lost.
-	sub, err := subscription.Subscribe(ctx, a.ContractBackend, a.bound, eFact, startBlockOffset, a.txFinalityDepth)
+	// Replay past blocks only when there is already an on-chain dispute. The
+	// historical FilterLogs round-trip would otherwise delay Watch setup long
+	// enough for off-chain state updates to race ahead of the watcher's state
+	// stream, causing missed refutations on later disputes.
+	pastBlocks := uint64(0)
+	if dispute, err := a.dispute(ctx, chID); err != nil {
+		return nil, errors.WithMessage(err, "querying dispute")
+	} else if hasRecordedDispute(dispute) {
+		pastBlocks = startBlockOffset
+	}
+	sub, err := subscription.Subscribe(ctx, a.ContractBackend, a.bound, eFact, pastBlocks, a.txFinalityDepth)
 	if err != nil {
 		return nil, errors.WithMessage(err, "creating filter-watch event subscription")
 	}
-	// The resistant event subscription already replays past events before it
-	// streams future ones, and RegisteredSub keeps only the newest matching event
-	// for the caller.
 	go func() {
 		subErr <- sub.Read(ctx, events)
 	}()

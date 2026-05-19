@@ -48,6 +48,7 @@ type (
 	// Setup holds a complete test setup for channel backend testing.
 	Setup struct {
 		SimSetup
+		AdjAddr common.Address                            // deployed adjudicator contract address
 		Accs    []*keystore.Account                       // on-chain funders and channel participant accounts
 		Parts   []map[wallet.BackendID]wallet.Address     // channel participants
 		Recvs   []map[wallet.BackendID]*ethwallet.Address // on-chain receivers of withdrawn funds
@@ -111,6 +112,7 @@ func NewSetup(t *testing.T, rng *rand.Rand, n int, blockInterval time.Duration, 
 	defer cancel()
 	adjudicator, err := ethchannel.DeployAdjudicator(ctx, *s.CB, s.TxSender.Account)
 	require.NoError(t, err)
+	s.AdjAddr = adjudicator
 	assetHolder, err := ethchannel.DeployETHAssetholder(ctx, *s.CB, adjudicator, s.TxSender.Account)
 	require.NoError(t, err)
 	s.Asset = ethchannel.NewAsset(s.SimBackend.ChainID(), assetHolder)
