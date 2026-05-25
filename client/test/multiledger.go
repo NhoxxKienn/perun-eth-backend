@@ -203,6 +203,7 @@ func setupClient(t *testing.T, rng *rand.Rand, l1, l2 testLedger, bus wire.Bus) 
 		Adjudicator2:   adjL2,
 		WireAddress:    map[wallet.BackendID]wire.Address{ethwallet.BackendID: wireAddr},
 		WalletAddress:  map[wallet.BackendID]wallet.Address{ethwallet.BackendID: walletAddr},
+		WalletAccount:  map[wallet.BackendID]wallet.Account{ethwallet.BackendID: acc},
 		Events:         make(chan channel.AdjudicatorEvent),
 		BalanceReader1: l1.simSetup.SimBackend.NewBalanceReader(acc.Address()),
 		BalanceReader2: l2.simSetup.SimBackend.NewBalanceReader(acc.Address()),

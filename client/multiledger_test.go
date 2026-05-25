@@ -67,3 +67,28 @@ func TestMultiLedgerCoordinated(t *testing.T) {
 	mlt := test.SetupMultiLedgerTest(t, testDuration)
 	ctest.TestMultiLedgerCoordinate(ctx, t, mlt, challengeDuration)
 }
+
+func TestMultiLedgerAttack(t *testing.T) {
+	t.Parallel()
+
+	release := acquireHeavySimTestSlot(t)
+	defer release()
+
+	ctx, cancel := context.WithTimeout(context.Background(), testDuration)
+	defer cancel()
+
+	mlt := test.SetupMultiLedgerTest(t, testDuration)
+	ctest.TestMultiLedgerAttackNoCoordinator(ctx, t, mlt, challengeDuration)
+}
+
+func TestMultiLedgerAttackCoordinate(t *testing.T) {
+	t.Parallel()
+
+	release := acquireHeavySimTestSlot(t)
+	defer release()
+
+	ctx, cancel := context.WithTimeout(context.Background(), testDuration)
+	defer cancel()
+	mlt := test.SetupMultiLedgerTest(t, testDuration)
+	ctest.TestMultiLedgerAttackCoordinate(ctx, t, mlt, challengeDuration)
+}
