@@ -102,7 +102,9 @@ func genStates(rng *rand.Rand, n int) (states []*channel.SignedState) {
 
 func toStateMap(states ...*channel.SignedState) (_states channel.StateMap) {
 	_states = channel.MakeStateMap()
-	_states.Add(states...)
+	for _, s := range states {
+		_states.Add(s.State)
+	}
 	return
 }
 

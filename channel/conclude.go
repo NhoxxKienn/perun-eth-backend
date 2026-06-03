@@ -149,7 +149,7 @@ func (a *Adjudicator) checkConcludedState(
 	states := MakeStateMap()
 	states.Add(req.Tx.State)
 	for _, v := range subStates {
-		states.Add(v.State)
+		states.Add(v)
 	}
 
 	validated := make(map[channel.ID]bool, len(states))
